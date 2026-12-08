@@ -3,7 +3,6 @@
 #include <cstdlib>
 #include <limits>
 #include <queue>
-#include <tuple>
 
 namespace snake {
 int distance(int a, int b) {
@@ -43,16 +42,31 @@ Search findPath(const Board& board, int head, int fruit,
         return algorithm == Algorithm::AStar ? distance(i, fruit) : 0;
     };
 
-    using Entry = std::tuple<int, int, int>;
-    std::priority_queue<Entry, std::vector<Entry>, std::greater<Entry>> open;
+    struct QueueEntry {
+        int cellIndex;
+        int priority;
+        int remainingEstimate;
+    };
+    struct LowestCostFirst {
+        bool operator()(const QueueEntry& a, const QueueEntry& b) const {
+            if (a.priority != b.priority)
+                return a.priority > b.priority;
+            if (a.remainingEstimate != b.remainingEstimate)
+                return a.remainingEstimate > b.remainingEstimate;
+            return a.cellIndex > b.cellIndex;
+        }
+    };
+    std::priority_queue<QueueEntry, std::vector<QueueEntry>, LowestCostFirst> open;
     gCost[head] = 0;
-    open.emplace(hCost(head), hCost(head), head);
+    open.push({head, hCost(head), hCost(head)});
     constexpr int dx[] = {0, 1, 0, -1};
     constexpr int dy[] = {-1, 0, 1, 0};
     while (!open.empty()) {
-        const auto [priority, remaining, current] = open.top();
+        const QueueEntry entry = open.top();
         open.pop();
-        if (settled[current] || priority != gCost[current] + remaining) continue;
+        const int current = entry.cellIndex;
+        if (settled[current] || entry.priority != gCost[current] + entry.remainingEstimate)
+            continue;
         settled[current] = true;
         result.visited.push_back(current);
         if (current == fruit) {
@@ -73,7 +87,7 @@ Search findPath(const Board& board, int head, int fruit,
             gCost[next] = candidate;
             parent[next] = current;
             const int estimate = hCost(next);
-            open.emplace(candidate + estimate, estimate, next);
+            open.push({next, candidate + estimate, estimate});
         }
     }
     return result;
