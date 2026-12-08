@@ -7,16 +7,17 @@ using namespace snake;
 constexpr int Tile = 56;
 constexpr int Left = 30;
 constexpr int Top = 116;
-constexpr Color Background{14, 21, 29, 255};
-constexpr Color Panel{24, 34, 44, 255};
-constexpr Color Ink{232, 239, 235, 255};
-constexpr Color Muted{165, 186, 189, 255};
-constexpr Color Mint{109, 233, 182, 255};
-constexpr Color Gold{255, 205, 111, 255};
-constexpr Color Coral{252, 120, 108, 255};
-constexpr Color Heat[] = {{0,0,0,0},{35,51,60,255},{63,65,55,255},
-    {89,71,54,255},{113,72,53,255},{135,72,52,255},
-    {154,66,55,255},{172,59,58,255}};
+constexpr Color Background{247, 247, 240, 255};
+constexpr Color Panel{255, 255, 251, 255};
+constexpr Color Ink{28, 43, 40, 255};
+constexpr Color Muted{74, 90, 86, 255};
+constexpr Color Green{22, 113, 78, 255};
+constexpr Color Blue{33, 89, 158, 255};
+constexpr Color Peak{155, 66, 28, 255};
+constexpr Color FruitColor{185, 48, 58, 255};
+constexpr Color Heat[] = {{0,0,0,0},{228,235,228,255},{250,234,204,255},
+    {249,221,181,255},{249,205,158,255},{245,187,135,255},
+    {241,165,109,255},{235,149,91,255}};
 
 const std::vector<int> StartBody{cell(2,4),cell(1,4),cell(0,4)};
 const Zones Maps[] = {
@@ -33,10 +34,10 @@ Vector2 center(int i) {
 bool button(int y, const char* label, Color color) {
     Rectangle box{686, float(y), 238, 44};
     const bool hovered = CheckCollisionPointRec(GetMousePosition(), box);
-    DrawRectangleRounded(box, .27f, 8, hovered ? color : Panel);
+    DrawRectangleRec(box, hovered ? color : Panel);
     DrawRectangleLines(int(box.x), int(box.y), int(box.width),
                        int(box.height), color);
-    DrawText(label, 702, y + 12, 20, hovered ? Background : color);
+    DrawText(label, 702, y + 12, 20, hovered ? WHITE : color);
     return hovered && IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
 }
 
@@ -143,8 +144,8 @@ int main() {
 
         BeginDrawing();
         ClearBackground(Background);
-        DrawText("AI SNAKE", Left, 24, 39, Ink);
-        DrawText("Weighted pathfinding  /  VGP230", Left + 2, 73, 20, Muted);
+        DrawText("AI Snake", Left, 25, 40, Ink);
+        DrawText("Find the lowest-cost route to the fruit.", Left, 76, 19, Muted);
         for (int i = 0; i < Count; ++i) {
             Vector2 c = center(i);
             int x = int(c.x) - Tile / 2, y = int(c.y) - Tile / 2;
@@ -153,36 +154,37 @@ int main() {
         }
         for (const auto& zone : Maps[game.map]) {
             Vector2 c = center(zone.center);
-            DrawCircleLines(int(c.x), int(c.y), 19, Gold);
+            DrawCircleLines(int(c.x), int(c.y), 19, Peak);
         }
         for (int i = 0; i < game.checked; ++i) {
             Vector2 c = center(game.result.visited[i]);
-            DrawCircleV({c.x + 14, c.y + 14}, 3.5f, SKYBLUE);
+            DrawCircleV({c.x + 14, c.y + 14}, 3.5f, Blue);
         }
         for (int i = 1; i < game.revealed; ++i)
-            DrawLineEx(center(game.result.path[i-1]), center(game.result.path[i]), 5, Gold);
+            DrawLineEx(center(game.result.path[i-1]), center(game.result.path[i]), 4, Blue);
         if (game.body.front() != game.fruit) {
             Vector2 c = center(game.fruit);
-            DrawCircleV(c, 13, Coral);
-            DrawCircleV({c.x - 4, c.y - 5}, 4, GOLD);
+            DrawCircleV(c, 13, FruitColor);
+            DrawCircleV({c.x - 4, c.y - 5}, 3, WHITE);
         }
         for (int i = int(game.body.size()) - 1; i >= 0; --i) {
             Vector2 c = center(game.body[i]);
-            DrawRectangleRounded({c.x - 17, c.y - 17, 34, 34}, .4f, 6,
-                                 i == 0 ? Mint : Color{55,158,116,255});
+            DrawRectangle(int(c.x) - 17, int(c.y) - 17, 34, 34,
+                          i == 0 ? Green : Color{90, 151, 113, 255});
             if (i == 0) {
                 DrawCircleV({c.x - 5, c.y - 3}, 2.5f, Background);
                 DrawCircleV({c.x + 5, c.y - 3}, 2.5f, Background);
             }
         }
 
-        DrawText("COMPARE ON ONE BOARD", 686, 116, 16, Muted);
-        if (button(147, "D  /  Dijkstra", Mint)) game.StartSearch(Algorithm::Dijkstra);
-        if (button(202, "A  /  A*", Gold)) game.StartSearch(Algorithm::AStar);
-        if (button(275, "R  /  Reset snake", Muted)) game.Reset();
-        if (button(330, "N  /  Next board", Muted)) game.NextBoard();
-        DrawText(TextFormat("Board %d   |   3 peak cells", game.map + 1), 686, 402, 17, Ink);
-        DrawText(game.status, 686, 435, 20, Mint);
+        DrawRectangle(673, 111, 265, 455, Panel);
+        DrawText("Choose an algorithm", 686, 120, 18, Ink);
+        if (button(147, "Dijkstra (D)", Green)) game.StartSearch(Algorithm::Dijkstra);
+        if (button(202, "A* (A)", Blue)) game.StartSearch(Algorithm::AStar);
+        if (button(275, "Reset (R)", Muted)) game.Reset();
+        if (button(330, "Next board (N)", Muted)) game.NextBoard();
+        DrawText(TextFormat("Board %d   /   3 peaks", game.map + 1), 686, 402, 17, Ink);
+        DrawText(game.status, 686, 435, 19, Green);
         if (game.checked > 0) {
             DrawText(game.selected == Algorithm::Dijkstra ? "Dijkstra: gCost" : "A*: gCost + hCost",
                      686, 469, 18, Ink);
@@ -190,9 +192,9 @@ int main() {
             if (game.revealed > 0 && game.result.cost >= 0)
                 DrawText(TextFormat("Route cost: %d", game.result.cost), 686, 525, 18, Ink);
         }
-        DrawText("Click a cell to move the fruit. Numbers are entry costs; rings mark peaks.",
+        DrawText("Click a tile to move the fruit. Tile numbers show the cost to enter.",
                  Left, 580, 17, Muted);
-        DrawText("Blue dots = visited cells    Gold line = cheapest route", Left, 606, 16, Muted);
+        DrawText("Warm tiles: hot zones    Blue dots: searched    Blue line: route", Left, 606, 16, Muted);
         EndDrawing();
     }
     CloseWindow();

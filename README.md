@@ -10,13 +10,13 @@ Both runs reach the fruit on the same board at a total cost of 13. In this recor
 
 ## Try it
 
-1. Press **D** or click **Dijkstra**. Blue dots show the searched cells, the gold route appears one segment at a time, and the snake follows it to the fruit.
+1. Press **D** or click **Dijkstra**. Blue dots show the searched cells, the blue route appears one segment at a time, and the snake follows it to the fruit.
 2. Press **A** or click **A***. This starts the snake from the same cell on the same board with the same fruit. Compare the route cost and the number of visited cells. Equal-cost paths can look different.
 3. Click another cell to move the fruit, press **R** to reset the snake, or **N** to cycle through three preset boards.
 
 ## Three tasks
 
-- **Hot zones:** three peaks per board. Each radius is 2–5 grid steps using four-way distance. A normal tile costs 1. Weights rise toward each peak, with the higher weight kept if zones overlap. Warm colours show higher costs and gold rings mark peaks.
+- **Hot zones:** three peaks per board. Each radius is 2–5 grid steps using four-way distance. A normal tile costs 1. Weights rise toward each peak, with the higher weight kept if zones overlap. Warm colours show higher costs and orange rings mark peaks.
 - **Dijkstra:** expand the lowest total cost so far, `gCost`. Each move adds the cost of the tile entered, not the tile left.
 - **A*:** expand the lowest `gCost + hCost`. Here `hCost` is Manhattan distance to the fruit, a lower bound because every move costs at least 1. Both algorithms should find the same minimum total cost when a path exists.
 
