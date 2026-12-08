@@ -10,6 +10,11 @@ int distance(int a, int b) {
            std::abs(a / Columns - b / Columns);
 }
 
+int estimateDistance(Algorithm algorithm, int position, int fruit) {
+    if (algorithm == Algorithm::Dijkstra) return 0;
+    return distance(position, fruit);
+}
+
 Board weights(const Zones& zones) {
     Board board;
     board.fill(1);
@@ -38,10 +43,6 @@ Search findPath(const Board& board, int head, int fruit,
     Board gCost, parent;
     gCost.fill(std::numeric_limits<int>::max());
     parent.fill(-1);
-    auto hCost = [&](int i) {
-        return algorithm == Algorithm::AStar ? distance(i, fruit) : 0;
-    };
-
     struct QueueEntry {
         int cellIndex;
         int priority;
@@ -58,7 +59,8 @@ Search findPath(const Board& board, int head, int fruit,
     };
     std::priority_queue<QueueEntry, std::vector<QueueEntry>, LowestCostFirst> open;
     gCost[head] = 0;
-    open.push({head, hCost(head), hCost(head)});
+    const int startEstimate = estimateDistance(algorithm, head, fruit);
+    open.push({head, startEstimate, startEstimate});
     constexpr int dx[] = {0, 1, 0, -1};
     constexpr int dy[] = {-1, 0, 1, 0};
     while (!open.empty()) {
@@ -86,7 +88,7 @@ Search findPath(const Board& board, int head, int fruit,
             if (candidate >= gCost[next]) continue;
             gCost[next] = candidate;
             parent[next] = current;
-            const int estimate = hCost(next);
+            const int estimate = estimateDistance(algorithm, next, fruit);
             open.push({next, candidate + estimate, estimate});
         }
     }

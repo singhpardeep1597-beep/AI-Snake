@@ -1,6 +1,6 @@
 # AI Snake
 
-VGP230 2D Games project. One C++/raylib board demonstrates weighted hot zones, Dijkstra and A*. The snake follows the path, rather than taking arrow-key input. No sound, image, class starter or third-party source files are bundled.
+A C++/raylib project for VGP230. The snake finds and follows a path to the fruit using Dijkstra or A*.
 
 ## Gameplay demo
 
