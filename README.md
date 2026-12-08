@@ -2,6 +2,12 @@
 
 VGP230 2D Games project. One C++/raylib board demonstrates weighted hot zones, Dijkstra and A*. The snake follows the path, rather than taking arrow-key input. No sound, image, class starter or third-party source files are bundled.
 
+## Gameplay demo
+
+![AI Snake gameplay: Dijkstra and A* follow the route to the fruit](gameplay.gif)
+
+Both runs reach the fruit on the same board at a total cost of 13. In this recording, Dijkstra visits 71 cells and A* visits 26.
+
 ## Try it
 
 1. Press **D** or click **Dijkstra**. Blue dots show the searched cells, the gold route appears one segment at a time, and the snake follows it to the fruit.
